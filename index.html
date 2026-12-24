@@ -271,6 +271,7 @@ textarea{width:100%;min-height:110px;border-radius:14px;border:2px solid var(--l
  .nbox{padding:12px 14px}.nbox h3{font-size:19px}.nbox table{display:block;overflow-x:auto}
  .vstage .vc{max-width:100%;font-size:20px}
  .homebar .pill{font-size:12.5px}
+ #home .wrap{height:auto!important;min-height:100%}#home .topics{flex:none}#home .homebar{flex-wrap:wrap;justify-content:center;gap:6px;padding-bottom:14px}
  .scroll{overscroll-behavior:auto;overflow:visible}.scr{-webkit-overflow-scrolling:touch}
  .rank{position:static;transform:none;width:auto;margin:4px 0 10px;flex:none}
  .mem{flex:none;grid-auto-rows:auto;gap:6px}.mem .card{height:auto;min-height:0;aspect-ratio:3/4}
@@ -296,7 +297,7 @@ textarea{width:100%;min-height:110px;border-radius:14px;border:2px solid var(--l
 <section class="scr on" id="home"><div class="wrap" style="display:flex;flex-direction:column;height:100%">
  <div class="hero"><div class="kpm">KURIKULUM PERSEKOLAHAN 2027</div><h1>TEKNOLOGI DAN DIGITAL</h1><div><span class="tg">TINGKATAN 1</span></div><div class="pro">PRO<small>PROJEK · PROSES · PRODUK</small></div></div>
  <div class="topics" id="topics"></div>
- <div class="rank" id="rank" hidden></div><div class="rkm" id="rkm" hidden><div class="rkb"><div class="rkh"><b>🏆 Ranking</b><button class="back" id="rkx">✕</button></div><div id="rkl"></div></div></div><div class="homebar"><button class="pill" id="who">👤 <b id="whon">—</b></button><span class="pill">⭐ <b id="hxp">0</b> XP</span><span class="pill">🏅 <b id="hst">0</b> bintang</span><button class="pill" id="rkbtn">🏆 Ranking</button><button class="pill" id="snd">🔊 Suara</button></div>
+ <div class="rank" id="rank" hidden></div><div class="rkm" id="rkm" hidden><div class="rkb"><div class="rkh"><b>🏆 Ranking</b><button class="back" id="rkx">✕</button></div><div id="rkl"></div></div></div><div class="homebar"><button class="pill" id="who">👤 <b id="whon">—</b></button><span class="pill">⭐ <b id="hxp">0</b> XP</span><span class="pill">🏅 <b id="hst">0</b> bintang</span><button class="pill" id="narbtn">🎙️ Pengenalan</button><button class="pill" id="rkbtn">🏆 Ranking</button><button class="pill" id="snd">🔊 Suara</button></div>
 </div></section>
 
 <section class="scr" id="hubs"><div class="wrap" style="display:flex;flex-direction:column;height:100%">
@@ -345,12 +346,12 @@ function sparks(el){const r=el.getBoundingClientRect(),C=['#ffd23f','#3ddc84','#
 /* ---- suara ---- */
 let VO=null;function pickVoice(){const v=speechSynthesis.getVoices();VO=v.find(x=>/ms|malay/i.test(x.lang+x.name))||v.find(x=>/id-ID|indones/i.test(x.lang+x.name))||null}
 if('speechSynthesis'in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
-function speak(t,cb){if(!S.voice||!('speechSynthesis'in window)){if(cb)setTimeout(cb,Math.max(2500,t.length*60));return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);if(VO)u.voice=VO;u.lang=VO?VO.lang:'ms-MY';u.rate=1;u.onend=()=>cb&&cb();u.onerror=()=>cb&&setTimeout(cb,1500);speechSynthesis.speak(u)}
+function speak(t,cb){if(!S.voice||!('speechSynthesis'in window)){if(cb)setTimeout(cb,Math.max(2500,t.length*60));return}if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel();if(!VO)pickVoice();const u=new SpeechSynthesisUtterance(t);if(VO){u.voice=VO;u.lang=VO.lang}else if(speechSynthesis.getVoices().some(v=>/^ms/i.test(v.lang)))u.lang='ms-MY';u.rate=1;u.onend=()=>cb&&cb();u.onerror=()=>cb&&setTimeout(cb,1500);speechSynthesis.speak(u)}
 /* ---- NARATOR ALU-ALUAN ---- */
 let narOn=false,narSaid={};
 function narCap(s){let c=$('narcap');if(!c){c=document.createElement('div');c.id='narcap';c.className='narcap';c.onclick=()=>{narStop()};document.body.appendChild(c)}if(!s){c.classList.remove('on');return}c.innerHTML='<i>🎙️</i><span>'+esc(s)+'</span><b>✕</b>';c.classList.add('on')}
 function narStop(){narOn=false;if('speechSynthesis'in window)speechSynthesis.cancel();narCap('')}
-function narrate(lines){if(!S.voice||!('speechSynthesis'in window)||!lines.length)return;narStop();narOn=true;let i=0;const next=()=>{if(!narOn||i>=lines.length){narOn=false;narCap('');return}const s=lines[i++];narCap(s);speak(s,()=>setTimeout(next,250))};setTimeout(next,300)}
+function narrate(lines){if(!S.voice||!('speechSynthesis'in window)||!lines.length)return;narStop();narOn=true;let i=0;const next=()=>{if(!narOn||i>=lines.length){narOn=false;narCap('');return}const s=lines[i++];narCap(s);speak(s,()=>setTimeout(next,250))};next()}
 function salam(){const h=new Date().getHours();return h<12?'Selamat pagi':h<14?'Selamat tengah hari':h<19?'Selamat petang':'Selamat malam'}
 function homeTalk(){const nm=S.nama?S.nama.split(' ')[0]:'';const jw=Object.keys(S.ans||{}).length,bt=Object.values(S.ans||{}).filter(Boolean).length;
  const L=[salam()+(nm?', '+nm:'')+'! Selamat datang ke TnD PRO.',
@@ -401,7 +402,7 @@ async function loadRank(){const el=$('rank');if(!API||!S.tok||!navigator.onLine)
  const md=['🥇','🥈','🥉','4','5'];el.innerHTML=`<h5>🏆 Top 5 Ranking</h5><small>${esc(j.kelas)} · mata adil</small><ol>${j.top.map((x,i)=>`<li class="${x.me?'me':''}"><i>${md[i]}</i><span>${esc(x.n)}${S.guru?` <small style="display:inline;font-size:10px">${esc(x.k)}</small>`:''}</span><b>${x.x}</b></li>`).join('')}</ol><button class="rall" id="rall">Lihat ranking semua →</button>${j.me>5?`<div class="rme">Anda di tempat ke-${j.me} daripada ${j.jum}. Kejar lagi! 💪</div>`:j.me?'<div class="rme">Hebat! Anda dalam Top 5 🎉</div>':''}`;el.hidden=false;$('rall').onclick=openRankAll}catch(e){}}
 async function openRankAll(){$('rkm').hidden=false;$('rkl').innerHTML='<p style="padding:10px">Memuatkan...</p>';try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({tok:S.tok,rank:1,full:1})});const j=await r.json();const L=j.semua||[];const md=['🥇','🥈','🥉'];
  $('rkl').innerHTML=`<p style="font-size:13px;color:var(--mute);margin:0 0 6px">${esc(j.kelas)} · ${L.length} murid</p><div style="font-size:12px;background:#ffffff10;border-radius:12px;padding:8px 10px;margin-bottom:8px;line-height:1.5"><b>Cara kira mata:</b> soalan betul × ketepatan. Contoh: 80 betul daripada 100 dijawab (80%) = 64 mata. Teka rambang tidak membantu. Jawab semula soalan yang salah sehingga betul untuk naik ranking!</div>`+L.map((x,i)=>`<div class="row${x.me?' me':''}"><i>${md[i]||i+1}</i><span>${esc(x.n)}${x.me?' (anda)':''}${S.guru?`<small>${esc(x.k)}</small>`:''}</span><em style="font-style:normal;font-size:11.5px;color:var(--mute);white-space:nowrap">${x.b}/${x.j} · ${x.p}%</em><b style="min-width:52px;text-align:right">${x.x} mata</b></div>`).join('');const m=$('rkl').querySelector('.me');if(m)m.scrollIntoView({block:'center'})}catch(e){$('rkl').innerHTML='<p style="padding:10px">Perlu internet untuk lihat ranking.</p>'}}
-$('rkbtn').onclick=()=>{if(!S.tok)return toast('Log masuk dahulu untuk lihat ranking');openRankAll()};$('rkx').onclick=()=>$('rkm').hidden=true;$('rkm').onclick=e=>{if(e.target.id==='rkm')$('rkm').hidden=true};
+$('narbtn').onclick=()=>{if(!S.voice){S.voice=true;save();$('snd').textContent='🔊 Suara'}narrate(homeTalk())};$('rkbtn').onclick=()=>{if(!S.tok)return toast('Log masuk dahulu untuk lihat ranking');openRankAll()};$('rkx').onclick=()=>$('rkm').hidden=true;$('rkm').onclick=e=>{if(e.target.id==='rkm')$('rkm').hidden=true};
 function setMurid(o,tok){if(S.email&&S.email!==o.e){const v=S.voice;S=FRESH();S.voice=v}S.nama=o.n;S.kelas=o.k;S.email=o.e;S.tok=tok;S.guru=o.r==='g';setTimeout(syncPull,50);setTimeout(loadRank,1500);save();$('prof').classList.remove('on');profShow()}
 $('plogin').onclick=()=>{if(!LOGIN){$('perr').textContent='Sambungan DELIMa belum diaktifkan. Guna mod ujian di bawah.';return}location.href='https://accounts.google.com/AccountChooser?continue='+encodeURIComponent(LOGIN+'?mode=login&ret='+encodeURIComponent(location.origin+location.pathname))};
 (function(){const h=location.hash.match(/tok=([\w-]+\.[\w-]+)/);if(!h)return;try{const b=h[1].split('.')[0].replace(/-/g,'+').replace(/_/g,'/');const o=JSON.parse(decodeURIComponent(escape(atob(b+'==='.slice((b.length+3)%4)))));if(o.e&&o.n)setMurid(o,h[1])}catch(e){}history.replaceState(null,'',location.pathname+location.search)})();
@@ -786,7 +787,7 @@ function startGame(g,dd){CUR=[];const d=dd||P.games[g];$('playt').textContent='�
 }
 document.addEventListener('click',e=>{if(e.target.classList.contains('qimg'))e.target.classList.toggle('big')});
 setInterval(()=>document.querySelectorAll('video[autoplay]').forEach(v=>{if(v.paused&&v.closest('.scr.on')&&!document.hidden){v.muted=true;v.play().catch(()=>{})}}),800);
-renderHome();profShow();if(!S.nama)profOpen();{const go=()=>{removeEventListener('pointerdown',go,true);setTimeout(()=>{const on=(document.querySelector('.scr.on')||{}).id;if(on==='home'&&S.nama&&getComputedStyle($('prof')).display==='none')narFirst('home',homeTalk)},400)};addEventListener('pointerdown',go,true)}flushRec();syncPull();loadRank();setInterval(loadRank,120000);addEventListener('online',syncPull);document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(pushT);syncPush()}});
+renderHome();profShow();if(!S.nama)profOpen();{const go=e=>{const tg=e.target;if(tg.closest&&tg.closest('#prof,.homebar,.topic,button,a'))return;removeEventListener('click',go,true);const on=(document.querySelector('.scr.on')||{}).id;if(on==='home'&&S.nama&&getComputedStyle($('prof')).display==='none')narFirst('home',homeTalk)};addEventListener('click',go,true)}flushRec();syncPull();loadRank();setInterval(loadRank,120000);addEventListener('online',syncPull);document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(pushT);syncPush()}});
 if('serviceWorker'in navigator&&location.protocol.startsWith('http')&&location.hostname!=='localhost')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body></html>
