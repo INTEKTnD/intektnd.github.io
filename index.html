@@ -350,20 +350,23 @@ function speak(t,cb){if(!S.voice||!('speechSynthesis'in window)){if(cb)setTimeou
 /* ---- NARATOR ALU-ALUAN ---- */
 let narOn=false,narSaid={};
 function narCap(s){let c=$('narcap');if(!c){c=document.createElement('div');c.id='narcap';c.className='narcap';c.onclick=()=>{narStop()};document.body.appendChild(c)}if(!s){c.classList.remove('on');return}c.innerHTML='<i>🎙️</i><span>'+esc(s)+'</span><b>✕</b>';c.classList.add('on')}
-function narStop(){narOn=false;if('speechSynthesis'in window)speechSynthesis.cancel();narCap('')}
-function narrate(lines){if(!S.voice||!('speechSynthesis'in window)||!lines.length)return;narStop();narOn=true;let i=0;const next=()=>{if(!narOn||i>=lines.length){narOn=false;narCap('');return}const s=lines[i++];narCap(s);speak(s,()=>setTimeout(next,250))};next()}
-function salam(){const h=new Date().getHours();return h<12?'Selamat pagi':h<14?'Selamat tengah hari':h<19?'Selamat petang':'Selamat malam'}
-function homeTalk(){const nm=S.nama?S.nama.split(' ')[0]:'';const jw=Object.keys(S.ans||{}).length,bt=Object.values(S.ans||{}).filter(Boolean).length;
- const L=[salam()+(nm?', '+nm:'')+'! Selamat datang ke TnD PRO.',
- 'Teknologi dan Digital ialah subjek yang mengajar anda menyelesaikan masalah sebenar, merancang dengan teliti, dan menghasilkan produk yang berguna.',
- 'Di sini ada tiga projek. Penyiasat Muda, tentang membaiki dan menjaga alatan supaya lestari. Promo Saji, tentang teknologi makanan dan promosi yang beretika. Dan Adiwira Digital, tentang membina permainan digital anda sendiri.'];
- if(jw)L.push('Setakat ini anda sudah menjawab '+jw+' soalan, dan '+bt+' daripadanya betul. Teruskan usaha!');
- else L.push('Setiap projek ada nota, kuiz, permainan, soalan KBAT dan borang laporan. Kumpul XP dan bintang, dan kejar tempat dalam ranking kelas.');
- L.push('Kemajuan anda disimpan secara automatik, jadi anda boleh sambung bila-bila masa. Pilih satu projek untuk bermula. Selamat belajar!');return L}
-function hubTalk(){const jw=Object.keys(S.ans||{}).filter(k=>k.indexOf(P.id)===0).length;
- return ['Projek '+(PI+1)+': '+P.title+'. '+P.tagline,'Mula dengan membaca nota subtopik di sebelah kiri. Kemudian uji kefahaman anda melalui kuiz dan permainan.'+(jw?'':' Jangan risau kalau salah, anda boleh cuba lagi sehingga betul.')]}
+function narStop(){narOn=false;try{NAU.pause()}catch(e){}if('speechSynthesis'in window)speechSynthesis.cancel();narCap('')}
+const NAU=new Audio();NAU.preload='auto';
+function playClip(it,cb){let done=false;const fin=()=>{if(done)return;done=true;NAU.onended=NAU.onerror=null;cb()};
+ if(!it.a){speak(it.t,fin);return}
+ NAU.onended=fin;NAU.onerror=()=>{if(done)return;done=true;speak(it.t,cb)};NAU.src='audio/'+it.a+'.mp3';const p=NAU.play();if(p&&p.catch)p.catch(()=>{if(done)return;done=true;speak(it.t,cb)})}
+function narrate(items){if(!S.voice||!items.length)return;narStop();narOn=true;let i=0;const next=()=>{if(!narOn||i>=items.length){narOn=false;narCap('');return}const it=items[i++];narCap(it.t);playClip(it,()=>setTimeout(next,200))};next()}
+function salam(){const h=new Date().getHours();return h<12?['g_pagi','Selamat pagi']:h<14?['g_tghari','Selamat tengah hari']:h<19?['g_petang','Selamat petang']:['g_malam','Selamat malam']}
+function homeTalk(){const nm=S.nama?S.nama.split(' ')[0]:'';const jw=Object.keys(S.ans||{}).length,g=salam();
+ return [{a:g[0],t:g[1]+(nm?', '+nm:'')+'! Selamat datang ke TnD PRO.'},
+ {a:'h_subjek',t:'Teknologi dan Digital ialah subjek yang mengajar anda menyelesaikan masalah sebenar, merancang dengan teliti, dan menghasilkan produk yang berguna.'},
+ {a:'h_projek',t:'Di sini ada tiga projek: Penyiasat Muda (membaiki dan menjaga alatan), Promo Saji (teknologi makanan dan promosi beretika) dan Adiwira Digital (membina permainan digital sendiri).'},
+ jw?{a:'h_lama',t:'Selamat kembali! Teruskan usaha. Jawab semula soalan yang salah sehingga betul, dan naikkan kedudukan anda dalam ranking kelas.'}
+   :{a:'h_baru',t:'Setiap projek ada nota, kuiz, permainan, soalan KBAT dan borang laporan. Kumpul mata dan kejar tempat dalam ranking kelas.'},
+ {a:'h_tutup',t:'Kemajuan anda disimpan secara automatik, jadi anda boleh sambung bila-bila masa, di mana-mana peranti. Pilih satu projek untuk bermula. Selamat belajar!'}]}
+function hubTalk(){return [{a:'p'+(PI+1),t:'Projek '+(PI+1)+': '+P.title+'. '+P.tagline},{a:'p_tip',t:'Mula dengan membaca nota subtopik. Kemudian uji kefahaman anda melalui kuiz dan permainan. Jangan risau kalau salah, anda boleh cuba lagi sehingga betul.'}]}
 function narFirst(key,fn){if(narSaid[key])return;narSaid[key]=1;narrate(fn())}
-function stopSpeak(){narOn=false;if(window.narCap)narCap('');document.querySelectorAll('video').forEach(v=>v.pause());if('speechSynthesis'in window)speechSynthesis.cancel();clearTimeout(vidT)}
+function stopSpeak(){narOn=false;try{NAU.pause()}catch(e){}if(window.narCap)narCap('');document.querySelectorAll('video').forEach(v=>v.pause());if('speechSynthesis'in window)speechSynthesis.cancel();clearTimeout(vidT)}
 $('snd').onclick=()=>{S.voice=!S.voice;save();$('snd').textContent=S.voice?'🔊 Suara':'🔇 Senyap';if(S.voice){narSaid={};const on=(document.querySelector('.scr.on')||{}).id;narrate(on==='hubs'?hubTalk():homeTalk())}else narStop()};
 
 /* ---- HOME ---- */
