@@ -94,6 +94,18 @@ button{font:inherit;cursor:pointer;border:0;color:inherit;background:none}
 .tp .tl{font-size:13px;opacity:.9;margin:2px 0 8px}
 .tp .pb{height:8px;border-radius:9px;background:#ffffff33;overflow:hidden}.tp .pb i{display:block;height:100%;background:linear-gradient(90deg,#ffd23f,#3ddc84)}
 .tp .pn{position:relative;margin-top:6px;font-size:12px;font-weight:800;color:#fff;text-shadow:0 1px 3px #000}.tp .go{position:absolute;right:14px;top:14px;background:var(--gold);color:#2a1260;font-weight:900;border-radius:14px;padding:8px 14px;box-shadow:0 4px 0 #a87800}
+.rank{position:fixed;right:14px;top:50%;transform:translateY(-50%);z-index:5;width:200px;background:#1c0c40e6;border:2px solid var(--gold);border-radius:18px;padding:10px 12px;box-shadow:0 8px 24px #0008;backdrop-filter:blur(6px)}
+.rank h5{font:900 14px "Baloo 2";color:var(--gold);margin:0 0 2px}.rank small{display:block;font-size:11px;color:var(--mute);margin-bottom:6px}
+.rank ol{list-style:none;margin:0;padding:0}.rank li{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;padding:4px 6px;border-radius:10px}
+.rank li i{font-style:normal;width:22px;text-align:center}.rank li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rank li b{color:var(--cyan);font-size:12px}
+.rank li.me{background:#ffd23f33;outline:1px solid var(--gold)}.rank .rme{margin-top:6px;font-size:12px;font-weight:800;text-align:center;color:#d9ffe9}
+@media(min-width:901px){#home:has(.rank:not([hidden])) .topics{margin-right:216px}}
+.rank .rall{display:block;width:100%;margin-top:8px;background:var(--gold);color:#2a1260;font-weight:900;font-size:12.5px;border-radius:12px;padding:6px}
+.rkm{position:fixed;inset:0;z-index:95;background:#0009;display:flex;align-items:center;justify-content:center;padding:14px}.rkm[hidden]{display:none}
+.rkb{width:min(520px,100%);max-height:88dvh;display:flex;flex-direction:column;background:#24104f;border:2px solid var(--gold);border-radius:22px;padding:14px 16px;box-shadow:0 14px 40px #000a}
+.rkh{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.rkh b{font:900 22px "Baloo 2";color:var(--gold)}.rkh .back{width:38px;height:38px;border-radius:12px;background:#ffffff18}
+#rkl{overflow:auto}#rkl .row{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;font-weight:800}#rkl .row:nth-child(odd){background:#ffffff0a}#rkl .row.me{background:#ffd23f33;outline:2px solid var(--gold)}
+#rkl .row i{font-style:normal;width:34px;text-align:center;font-size:15px}#rkl .row span{flex:1;min-width:0}#rkl .row small{color:var(--mute);font-size:11px;margin-left:4px}#rkl .row b{color:var(--cyan)}
 .homebar{flex:none;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding-bottom:10px}
 
 /* ---------- TOPIC HUB ---------- */
@@ -256,6 +268,7 @@ textarea{width:100%;min-height:110px;border-radius:14px;border:2px solid var(--l
  .nbox{padding:12px 14px}.nbox h3{font-size:19px}.nbox table{display:block;overflow-x:auto}
  .vstage .vc{max-width:100%;font-size:20px}
  .homebar .pill{font-size:12.5px}
+ .rank{position:static;transform:none;width:auto;margin:4px 0 10px;flex:none}
  .mem{flex:none;grid-auto-rows:auto;gap:6px}.mem .card{height:auto;min-height:0;aspect-ratio:3/4}
  #skt,#sks,#bsc,.ntabs{flex-wrap:nowrap!important;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}#skt .chip,#sks .chip,#bsc .chip,.ntabs button{flex:none;white-space:nowrap}
 }
@@ -279,7 +292,7 @@ textarea{width:100%;min-height:110px;border-radius:14px;border:2px solid var(--l
 <section class="scr on" id="home"><div class="wrap" style="display:flex;flex-direction:column;height:100%">
  <div class="hero"><div class="kpm">KURIKULUM PERSEKOLAHAN 2027</div><h1>TEKNOLOGI DAN DIGITAL</h1><div><span class="tg">TINGKATAN 1</span></div><div class="pro">PRO<small>PROJEK · PROSES · PRODUK</small></div></div>
  <div class="topics" id="topics"></div>
- <div class="homebar"><button class="pill" id="who">👤 <b id="whon">—</b></button><span class="pill">⭐ <b id="hxp">0</b> XP</span><span class="pill">🏅 <b id="hst">0</b> bintang</span><button class="pill" id="snd">🔊 Suara</button></div>
+ <div class="rank" id="rank" hidden></div><div class="rkm" id="rkm" hidden><div class="rkb"><div class="rkh"><b>🏆 Ranking</b><button class="back" id="rkx">✕</button></div><div id="rkl"></div></div></div><div class="homebar"><button class="pill" id="who">👤 <b id="whon">—</b></button><span class="pill">⭐ <b id="hxp">0</b> XP</span><span class="pill">🏅 <b id="hst">0</b> bintang</span><button class="pill" id="rkbtn">🏆 Ranking</button><button class="pill" id="snd">🔊 Suara</button></div>
 </div></section>
 
 <section class="scr" id="hubs"><div class="wrap" style="display:flex;flex-direction:column;height:100%">
@@ -315,7 +328,7 @@ const G=['linear-gradient(135deg,#1fae5b,#0f6b5a 55%,#1f8fb8)','linear-gradient(
 const $=id=>document.getElementById(id);
 const KEY='tndpro.v3';
 let S=JSON.parse(localStorage.getItem(KEY)||'{}');S.xp=S.xp||0;S.best=S.best||{};S.read=S.read||{};S.kbat=S.kbat||{};S.voice=S.voice!==false;
-const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
+const save=()=>{S.ts=Date.now();localStorage.setItem(KEY,JSON.stringify(S));schedPush()};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const R=a=>a[Math.floor(Math.random()*a.length)];
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -347,13 +360,35 @@ const LOGIN='https://script.google.com/a/macros/moe-dl.edu.my/s/AKfycbxZFBMLhgH3
 const TEST_MURID=[["Nur Iman Binti Nasir", "1 Astronomi", "m-9282971@moe-dl.edu.my"], ["Faris Irsyad Bin Salleh", "1 Anatomi", "m-5625461@moe-dl.edu.my"], ["Aisyah Binti Azman", "1 Arkeologi", "m-9691708@moe-dl.edu.my"], ["Irfan Hakimi Bin Ahmad", "1 Aktuari", "m-1000246@moe-dl.edu.my"], ["Siti Hajar Binti Rosli", "1 Astronomi", "m-4871619@moe-dl.edu.my"], ["Amirul Hakim Bin Karim", "1 Anatomi", "m-6094812@moe-dl.edu.my"], ["Aina Batrisya Binti Faiz", "1 Arkeologi", "m-4896074@moe-dl.edu.my"], ["Irfan Hakimi Bin Nasir", "1 Aktuari", "m-6392593@moe-dl.edu.my"], ["Alya Qistina Binti Ismail", "1 Astronomi", "m-3183080@moe-dl.edu.my"], ["Rayyan Mikail Bin Yusof", "1 Anatomi", "m-9739300@moe-dl.edu.my"], ["Qaseh Humaira Binti Ahmad", "1 Arkeologi", "m-3268728@moe-dl.edu.my"], ["Luqman Hakim Bin Hamid", "1 Aktuari", "m-1745613@moe-dl.edu.my"], ["Siti Hajar Binti Kamal", "1 Astronomi", "m-6386966@moe-dl.edu.my"], ["Aqil Zafran Bin Rosli", "1 Anatomi", "m-4429906@moe-dl.edu.my"], ["Nur Iman Binti Hamid", "1 Arkeologi", "m-4319869@moe-dl.edu.my"], ["Adam Danial Bin Nasir", "1 Aktuari", "m-1576847@moe-dl.edu.my"], ["Alya Qistina Binti Salleh", "1 Astronomi", "m-6550841@moe-dl.edu.my"], ["Rayyan Mikail Bin Yusof", "1 Anatomi", "m-8130045@moe-dl.edu.my"], ["Nur Iman Binti Kamal", "1 Arkeologi", "m-5464820@moe-dl.edu.my"], ["Harith Iskandar Bin Zaki", "1 Aktuari", "m-4624736@moe-dl.edu.my"]];
 function profOpen(){$('perr').textContent='';if(!$('lw').firstChild)$('lw').innerHTML=`<video class="ltrio" src="video/trio_login.webm" autoplay muted loop playsinline onplaying="this.classList.add('on');this.parentNode.querySelectorAll('img').forEach(i=>i.remove())"></video>`+W.map(w=>`<img src="${w}" alt="">`).join('');$('ptest').innerHTML=!LOGIN&&TEST_MURID.length?`<div class="ptest"><small>MOD UJIAN · tanpa sambungan Google</small><select id="tsel"><option value="">— Pilih murid ujian —</option>${TEST_MURID.map((m,i)=>`<option value="${i}">${esc(m[0])} · ${esc(m[1])}</option>`).join('')}</select><button class="btn alt" id="tgo" type="button">Masuk sebagai murid ujian</button></div>`:'';const tg=$('tgo');if(tg)tg.onclick=()=>{const m=TEST_MURID[$('tsel').value];if(!m){$('perr').textContent='Pilih seorang murid ujian.';return}setMurid({n:m[0],k:m[1],e:m[2]},'')};$('prof').classList.add('on')}
 function profShow(){$('whon').textContent=S.nama?(S.guru?'👩‍🏫 '+S.nama+' · Mode Guru':S.nama.split(' ')[0]+' · '+S.kelas):'Log masuk';document.body.classList.toggle('guru',!!S.guru)}
-function setMurid(o,tok){S.nama=o.n;S.kelas=o.k;S.email=o.e;S.tok=tok;S.guru=o.r==='g';save();$('prof').classList.remove('on');profShow()}
+/* ---- SYNC KEMAJUAN (ikut akaun, merentas peranti) ---- */
+const FRESH=()=>({xp:0,best:{},read:{},kbat:{},voice:S.voice!==false});
+let pushT=null,pulling=false;
+function schedPush(){if(!API||!S.tok||pulling)return;clearTimeout(pushT);pushT=setTimeout(syncPush,4000)}
+function snap(){const c=JSON.parse(JSON.stringify(S));['tok','nama','kelas','email','guru','voice'].forEach(k=>delete c[k]);
+ Object.values(c.lap||{}).forEach(a=>a.forEach(L=>Object.values(L.d||{}).forEach(v=>{if(Array.isArray(v))v.forEach(p=>{if(p&&p.src){delete p.src;p.x=1}})})));return c}
+async function syncPush(){if(!API||!S.tok||!navigator.onLine)return;try{await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({tok:S.tok,simpan:JSON.stringify(snap()),ts:S.ts||Date.now()})})}catch(e){}}
+function mergeS(L,Rm){const nw=(Rm.ts||0)>(L.ts||0)?Rm:L,od=nw===L?Rm:L,o=Object.assign({},od,nw);
+ ['ans','read','kbat','refl','seen'].forEach(k=>o[k]=Object.assign({},od[k]||{},nw[k]||{}));
+ o.best=Object.assign({},od.best||{});Object.entries(nw.best||{}).forEach(([k,v])=>o.best[k]=Math.max(v,o.best[k]||0));
+ o.xp=Math.max(L.xp||0,Rm.xp||0);o.lap={};
+ new Set(Object.keys(L.lap||{}).concat(Object.keys(Rm.lap||{}))).forEach(p=>{const m={};((Rm.lap||{})[p]||[]).concat((L.lap||{})[p]||[]).forEach(x=>{const y=m[x.id];if(!y||(x.u||0)>=(y.u||0)){if(y&&!x.d)return;m[x.id]=x}});o.lap[p]=Object.values(m).sort((a,b)=>b.id-a.id)});
+ ['tok','nama','kelas','email','guru','voice'].forEach(k=>{if(L[k]!==undefined)o[k]=L[k];else delete o[k]});return o}
+async function syncPull(){if(!API||!S.tok||!navigator.onLine)return;pulling=true;try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({tok:S.tok,ambil:1})});const j=await r.json();
+ if(j.data){const Rm=JSON.parse(j.data);Rm.ts=j.ts||Rm.ts||0;const before=JSON.stringify(S);S=mergeS(S,Rm);S.xp=S.xp||0;S.best=S.best||{};S.read=S.read||{};S.kbat=S.kbat||{};localStorage.setItem(KEY,JSON.stringify(S));
+  if(JSON.stringify(S)!==before){const on=(document.querySelector('.scr.on')||{}).id;if(on==='home')renderHome();if(on==='hubs')renderHub();document.querySelectorAll('.xpv').forEach(e=>e.textContent=S.xp);if($('hxp'))$('hxp').textContent=S.xp;toast('Kemajuan anda disambung ☁️')}}
+ pulling=false;if(!j.data||(S.ts||0)>(j.ts||0))syncPush()}catch(e){pulling=false}}
+async function loadRank(){const el=$('rank');if(!API||!S.tok||!navigator.onLine){el.hidden=true;return}try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({tok:S.tok,rank:1})});const j=await r.json();if(!j.top||!j.top.length){el.hidden=true;return}
+ const md=['🥇','🥈','🥉','4','5'];el.innerHTML=`<h5>🏆 Top 5 Ranking</h5><small>${esc(j.kelas)} · mata adil</small><ol>${j.top.map((x,i)=>`<li class="${x.me?'me':''}"><i>${md[i]}</i><span>${esc(x.n)}${S.guru?` <small style="display:inline;font-size:10px">${esc(x.k)}</small>`:''}</span><b>${x.x}</b></li>`).join('')}</ol><button class="rall" id="rall">Lihat ranking semua →</button>${j.me>5?`<div class="rme">Anda di tempat ke-${j.me} daripada ${j.jum}. Kejar lagi! 💪</div>`:j.me?'<div class="rme">Hebat! Anda dalam Top 5 🎉</div>':''}`;el.hidden=false;$('rall').onclick=openRankAll}catch(e){}}
+async function openRankAll(){$('rkm').hidden=false;$('rkl').innerHTML='<p style="padding:10px">Memuatkan...</p>';try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({tok:S.tok,rank:1,full:1})});const j=await r.json();const L=j.semua||[];const md=['🥇','🥈','🥉'];
+ $('rkl').innerHTML=`<p style="font-size:13px;color:var(--mute);margin:0 0 6px">${esc(j.kelas)} · ${L.length} murid</p><div style="font-size:12px;background:#ffffff10;border-radius:12px;padding:8px 10px;margin-bottom:8px;line-height:1.5"><b>Cara kira mata:</b> soalan betul × ketepatan. Contoh: 80 betul daripada 100 dijawab (80%) = 64 mata. Teka rambang tidak membantu. Jawab semula soalan yang salah sehingga betul untuk naik ranking!</div>`+L.map((x,i)=>`<div class="row${x.me?' me':''}"><i>${md[i]||i+1}</i><span>${esc(x.n)}${x.me?' (anda)':''}${S.guru?`<small>${esc(x.k)}</small>`:''}</span><em style="font-style:normal;font-size:11.5px;color:var(--mute);white-space:nowrap">${x.b}/${x.j} · ${x.p}%</em><b style="min-width:52px;text-align:right">${x.x} mata</b></div>`).join('');const m=$('rkl').querySelector('.me');if(m)m.scrollIntoView({block:'center'})}catch(e){$('rkl').innerHTML='<p style="padding:10px">Perlu internet untuk lihat ranking.</p>'}}
+$('rkbtn').onclick=()=>{if(!S.tok)return toast('Log masuk dahulu untuk lihat ranking');openRankAll()};$('rkx').onclick=()=>$('rkm').hidden=true;$('rkm').onclick=e=>{if(e.target.id==='rkm')$('rkm').hidden=true};
+function setMurid(o,tok){if(S.email&&S.email!==o.e){const v=S.voice;S=FRESH();S.voice=v}S.nama=o.n;S.kelas=o.k;S.email=o.e;S.tok=tok;S.guru=o.r==='g';setTimeout(syncPull,50);setTimeout(loadRank,1500);save();$('prof').classList.remove('on');profShow()}
 $('plogin').onclick=()=>{if(!LOGIN){$('perr').textContent='Sambungan DELIMa belum diaktifkan. Guna mod ujian di bawah.';return}location.href='https://accounts.google.com/AccountChooser?continue='+encodeURIComponent(LOGIN+'?mode=login&ret='+encodeURIComponent(location.origin+location.pathname))};
 (function(){const h=location.hash.match(/tok=([\w-]+\.[\w-]+)/);if(!h)return;try{const b=h[1].split('.')[0].replace(/-/g,'+').replace(/_/g,'/');const o=JSON.parse(decodeURIComponent(escape(atob(b+'==='.slice((b.length+3)%4)))));if(o.e&&o.n)setMurid(o,h[1])}catch(e){}history.replaceState(null,'',location.pathname+location.search)})();
-$('who').onclick=()=>{if(S.nama&&confirm('Log keluar '+S.nama+'?')){delete S.nama;delete S.kelas;delete S.email;delete S.tok;delete S.guru;save();profShow()}profOpen()};
-function logRec(o){if(!S.nama||S.guru)return;const q=JSON.parse(localStorage.getItem('tndpro.q')||'[]');q.push(Object.assign({t:Date.now(),xp:S.xp},o));localStorage.setItem('tndpro.q',JSON.stringify(q.slice(-500)));flushRec()}
+$('who').onclick=async()=>{if(S.nama&&confirm('Log keluar '+S.nama+'?')){clearTimeout(pushT);await syncPush();await flushRec();const v=S.voice;S=FRESH();S.voice=v;localStorage.setItem(KEY,JSON.stringify(S));$('rank').hidden=true;renderHome();profShow()}profOpen()};
+function logRec(o){if(!S.nama||S.guru)return;const q=JSON.parse(localStorage.getItem('tndpro.q')||'[]');q.push(Object.assign({t:Date.now(),xp:S.xp,k:S.tok},o));localStorage.setItem('tndpro.q',JSON.stringify(q.slice(-500)));flushRec()}
 let flushing=false;
-async function flushRec(){if(!API||!S.tok||flushing||!navigator.onLine)return;const q=JSON.parse(localStorage.getItem('tndpro.q')||'[]');if(!q.length)return;flushing=true;try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({tok:S.tok,events:q.slice(0,200)})});const j=await r.json();if(j.ok){const rest=JSON.parse(localStorage.getItem('tndpro.q')||'[]').slice(q.slice(0,200).length);localStorage.setItem('tndpro.q',JSON.stringify(rest))}}catch(e){}flushing=false}
+async function flushRec(){if(!API||flushing||!navigator.onLine)return;let q=JSON.parse(localStorage.getItem('tndpro.q')||'[]');if(!q.length)return;const tk=q[0].k||S.tok;if(!tk)return;let n=0;while(n<q.length&&n<200&&(q[n].k||S.tok)===tk)n++;flushing=true;try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({tok:tk,events:q.slice(0,n).map(x=>{const y=Object.assign({},x);delete y.k;return y})})});const j=await r.json();if(j.ok!==undefined||j.error==='tok'){const rest=JSON.parse(localStorage.getItem('tndpro.q')||'[]').slice(n);localStorage.setItem('tndpro.q',JSON.stringify(rest));flushing=false;if(rest.length)return flushRec()}}catch(e){}flushing=false}
 addEventListener('online',flushRec);setInterval(flushRec,60000);
 /* ---- LAPORAN PROJEK (borang digital) ---- */
 const LAP=[
@@ -731,7 +766,7 @@ function startGame(g,dd){CUR=[];const d=dd||P.games[g];$('playt').textContent='�
 }
 document.addEventListener('click',e=>{if(e.target.classList.contains('qimg'))e.target.classList.toggle('big')});
 setInterval(()=>document.querySelectorAll('video[autoplay]').forEach(v=>{if(v.paused&&v.closest('.scr.on')&&!document.hidden){v.muted=true;v.play().catch(()=>{})}}),800);
-renderHome();profShow();if(!S.nama)profOpen();flushRec();
+renderHome();profShow();if(!S.nama)profOpen();flushRec();syncPull();loadRank();setInterval(loadRank,120000);addEventListener('online',syncPull);document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(pushT);syncPush()}});
 if('serviceWorker'in navigator&&location.protocol.startsWith('http')&&location.hostname!=='localhost')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body></html>
