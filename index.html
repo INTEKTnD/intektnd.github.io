@@ -349,7 +349,7 @@ if('speechSynthesis'in window){pickVoice();speechSynthesis.onvoiceschanged=pickV
 function speak(t,cb){if(!S.voice||!('speechSynthesis'in window)){if(cb)setTimeout(cb,Math.max(2500,t.length*60));return}if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel();if(!VO)pickVoice();const u=new SpeechSynthesisUtterance(t);if(VO){u.voice=VO;u.lang=VO.lang}else if(speechSynthesis.getVoices().some(v=>/^ms/i.test(v.lang)))u.lang='ms-MY';u.rate=1;u.onend=()=>cb&&cb();u.onerror=()=>cb&&setTimeout(cb,1500);speechSynthesis.speak(u)}
 /* ---- NARATOR ALU-ALUAN ---- */
 let narOn=false,narSaid={};
-function narCap(s){let c=$('narcap');if(!c){c=document.createElement('div');c.id='narcap';c.className='narcap';c.onclick=()=>{narStop()};document.body.appendChild(c)}if(!s){c.classList.remove('on');return}c.innerHTML='<i>🎙️</i><span>'+esc(s)+'</span><b>✕</b>';c.classList.add('on')}
+function narCap(s){return;let c=$('narcap');if(!c){c=document.createElement('div');c.id='narcap';c.className='narcap';c.onclick=()=>{narStop()};document.body.appendChild(c)}if(!s){c.classList.remove('on');return}c.innerHTML='<i>🎙️</i><span>'+esc(s)+'</span><b>✕</b>';c.classList.add('on')}
 function narStop(){narOn=false;try{NAU.pause()}catch(e){}if('speechSynthesis'in window)speechSynthesis.cancel();narCap('')}
 const NAU=new Audio();NAU.preload='auto';
 function playClip(it,cb){let done=false;const fin=()=>{if(done)return;done=true;NAU.onended=NAU.onerror=null;cb()};
