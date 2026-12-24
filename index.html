@@ -106,6 +106,9 @@ button{font:inherit;cursor:pointer;border:0;color:inherit;background:none}
 .rkh{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.rkh b{font:900 22px "Baloo 2";color:var(--gold)}.rkh .back{width:38px;height:38px;border-radius:12px;background:#ffffff18}
 #rkl{overflow:auto}#rkl .row{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;font-weight:800}#rkl .row:nth-child(odd){background:#ffffff0a}#rkl .row.me{background:#ffd23f33;outline:2px solid var(--gold)}
 #rkl .row i{font-style:normal;width:34px;text-align:center;font-size:15px}#rkl .row span{flex:1;min-width:0}#rkl .row small{color:var(--mute);font-size:11px;margin-left:4px}#rkl .row b{color:var(--cyan)}
+.narcap{position:fixed;left:50%;bottom:74px;transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:90;display:flex;align-items:center;gap:10px;max-width:min(680px,92vw);background:#1c0c40f0;border:2px solid var(--cyan);border-radius:18px;padding:10px 14px;box-shadow:0 10px 30px #000a;transition:.3s;font-weight:700;font-size:15px;line-height:1.45;cursor:pointer}
+.narcap.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}.narcap i{font-style:normal;font-size:22px;animation:npulse 1.2s infinite}.narcap b{color:var(--mute);font-size:13px}
+@keyframes npulse{50%{transform:scale(1.18)}}
 .homebar{flex:none;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding-bottom:10px}
 
 /* ---------- TOPIC HUB ---------- */
@@ -343,8 +346,24 @@ function sparks(el){const r=el.getBoundingClientRect(),C=['#ffd23f','#3ddc84','#
 let VO=null;function pickVoice(){const v=speechSynthesis.getVoices();VO=v.find(x=>/ms|malay/i.test(x.lang+x.name))||v.find(x=>/id-ID|indones/i.test(x.lang+x.name))||null}
 if('speechSynthesis'in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
 function speak(t,cb){if(!S.voice||!('speechSynthesis'in window)){if(cb)setTimeout(cb,Math.max(2500,t.length*60));return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);if(VO)u.voice=VO;u.lang=VO?VO.lang:'ms-MY';u.rate=1;u.onend=()=>cb&&cb();u.onerror=()=>cb&&setTimeout(cb,1500);speechSynthesis.speak(u)}
-function stopSpeak(){document.querySelectorAll('video').forEach(v=>v.pause());if('speechSynthesis'in window)speechSynthesis.cancel();clearTimeout(vidT)}
-$('snd').onclick=()=>{S.voice=!S.voice;save();$('snd').textContent=S.voice?'🔊 Suara':'🔇 Senyap'};
+/* ---- NARATOR ALU-ALUAN ---- */
+let narOn=false,narSaid={};
+function narCap(s){let c=$('narcap');if(!c){c=document.createElement('div');c.id='narcap';c.className='narcap';c.onclick=()=>{narStop()};document.body.appendChild(c)}if(!s){c.classList.remove('on');return}c.innerHTML='<i>🎙️</i><span>'+esc(s)+'</span><b>✕</b>';c.classList.add('on')}
+function narStop(){narOn=false;if('speechSynthesis'in window)speechSynthesis.cancel();narCap('')}
+function narrate(lines){if(!S.voice||!('speechSynthesis'in window)||!lines.length)return;narStop();narOn=true;let i=0;const next=()=>{if(!narOn||i>=lines.length){narOn=false;narCap('');return}const s=lines[i++];narCap(s);speak(s,()=>setTimeout(next,250))};setTimeout(next,300)}
+function salam(){const h=new Date().getHours();return h<12?'Selamat pagi':h<14?'Selamat tengah hari':h<19?'Selamat petang':'Selamat malam'}
+function homeTalk(){const nm=S.nama?S.nama.split(' ')[0]:'';const jw=Object.keys(S.ans||{}).length,bt=Object.values(S.ans||{}).filter(Boolean).length;
+ const L=[salam()+(nm?', '+nm:'')+'! Selamat datang ke TnD PRO.',
+ 'Teknologi dan Digital ialah subjek yang mengajar anda menyelesaikan masalah sebenar, merancang dengan teliti, dan menghasilkan produk yang berguna.',
+ 'Di sini ada tiga projek. Penyiasat Muda, tentang membaiki dan menjaga alatan supaya lestari. Promo Saji, tentang teknologi makanan dan promosi yang beretika. Dan Adiwira Digital, tentang membina permainan digital anda sendiri.'];
+ if(jw)L.push('Setakat ini anda sudah menjawab '+jw+' soalan, dan '+bt+' daripadanya betul. Teruskan usaha!');
+ else L.push('Setiap projek ada nota, kuiz, permainan, soalan KBAT dan borang laporan. Kumpul XP dan bintang, dan kejar tempat dalam ranking kelas.');
+ L.push('Kemajuan anda disimpan secara automatik, jadi anda boleh sambung bila-bila masa. Pilih satu projek untuk bermula. Selamat belajar!');return L}
+function hubTalk(){const jw=Object.keys(S.ans||{}).filter(k=>k.indexOf(P.id)===0).length;
+ return ['Projek '+(PI+1)+': '+P.title+'. '+P.tagline,'Mula dengan membaca nota subtopik di sebelah kiri. Kemudian uji kefahaman anda melalui kuiz dan permainan.'+(jw?'':' Jangan risau kalau salah, anda boleh cuba lagi sehingga betul.')]}
+function narFirst(key,fn){if(narSaid[key])return;narSaid[key]=1;narrate(fn())}
+function stopSpeak(){narOn=false;if(window.narCap)narCap('');document.querySelectorAll('video').forEach(v=>v.pause());if('speechSynthesis'in window)speechSynthesis.cancel();clearTimeout(vidT)}
+$('snd').onclick=()=>{S.voice=!S.voice;save();$('snd').textContent=S.voice?'🔊 Suara':'🔇 Senyap';if(S.voice){narSaid={};const on=(document.querySelector('.scr.on')||{}).id;narrate(on==='hubs'?hubTalk():homeTalk())}else narStop()};
 
 /* ---- HOME ---- */
 function progP(i){const u=uniq(i);return u?doneOf(i).n/u:0}
@@ -539,7 +558,7 @@ const ACTS=[
  ['fill','✍️','Isi Tempat Kosong','Lengkapkan ayat','#ffd23f'],['sort','🔢','Susun Langkah','Ikut urutan','#ff8a1f'],['match','🔗','Padankan','Istilah & maksud','#b47bff'],
  ['kbat','🧠','KBAT','Fikir aras tinggi','#ff5a6e'],['bins','🗂️','Asingkan','Permainan','#1fc2b1'],['memory','🃏','Kad Memori','Permainan','#ff4fa3'],
  ['rescue','🚨','Misi Selamat','Permainan','#ffd23f'],['info','📊','Infografik','Rumusan projek','#62e6ff'],['refl','🪞','Praktis Refleksi','Semak diri','#7ed321'],['lapor','📋','Laporan Projek','Borang digital','#ff8a1f'],['skema','📘','Skema Jawapan','Mode guru','#3ddc84']];
-function openHub(i){PI=i;P=DATA[i];loadBank();renderHub();show('hubs')}
+function openHub(i){PI=i;P=DATA[i];loadBank();renderHub();show('hubs');narFirst('hub'+i,hubTalk)}
 function renderHub(){
  $('hubt').textContent='Projek '+(PI+1)+': '+P.title;document.querySelectorAll('.xpv').forEach(e=>e.textContent=S.xp);
  const hh=$('hubhead');hh.style.setProperty('--g',G[PI]);
@@ -767,7 +786,7 @@ function startGame(g,dd){CUR=[];const d=dd||P.games[g];$('playt').textContent='�
 }
 document.addEventListener('click',e=>{if(e.target.classList.contains('qimg'))e.target.classList.toggle('big')});
 setInterval(()=>document.querySelectorAll('video[autoplay]').forEach(v=>{if(v.paused&&v.closest('.scr.on')&&!document.hidden){v.muted=true;v.play().catch(()=>{})}}),800);
-renderHome();profShow();if(!S.nama)profOpen();flushRec();syncPull();loadRank();setInterval(loadRank,120000);addEventListener('online',syncPull);document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(pushT);syncPush()}});
+renderHome();profShow();if(!S.nama)profOpen();{const go=()=>{removeEventListener('pointerdown',go,true);setTimeout(()=>{const on=(document.querySelector('.scr.on')||{}).id;if(on==='home'&&S.nama&&getComputedStyle($('prof')).display==='none')narFirst('home',homeTalk)},400)};addEventListener('pointerdown',go,true)}flushRec();syncPull();loadRank();setInterval(loadRank,120000);addEventListener('online',syncPull);document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(pushT);syncPush()}});
 if('serviceWorker'in navigator&&location.protocol.startsWith('http')&&location.hostname!=='localhost')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body></html>
